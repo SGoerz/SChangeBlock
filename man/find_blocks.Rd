@@ -4,7 +4,7 @@
 \alias{find_blocks}
 \title{Find blocks}
 \usage{
-find_blocks(x, s, fun = "gmd", u = 0.95, returnBlockIndices = FALSE)
+find_blocks(x, s, fun = "gmd", u = 0.95, returnBlockNames = FALSE)
 }
 \arguments{
 \item{x}{times series or random field to be investigated Either a numeric vector or a numeric matrix.}
@@ -18,6 +18,8 @@ Default is \code{\link{sOpt}}\code{(n, 0.6)}.}
 \item{fun}{Character string; one of "gmd" (default), "var", "varWithoutCentering".}
 
 \item{u}{quantile after which blocks are marked significant.}
+
+\item{returnBlockNames}{boolean. If \code{TRUE}, the names of the blocks are returned instead of an index matrix.}
 }
 \value{
 A numeric vector or matrix. Has the same dimensions and attributes as \code{x}.

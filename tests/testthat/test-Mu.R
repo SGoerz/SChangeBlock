@@ -67,4 +67,5 @@ test_that("Mu computes the correct block sums", {
   expect_error(Mu(X, l = c(3, 0)))
   expect_error(Mu(c(TRUE, FALSE), l = 1))
   expect_error(Mu(1:2))
+  expect_error(Mu(diag(5), group = matrix(1, ncol = 4, nrow = 5)))
 })

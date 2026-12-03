@@ -10,6 +10,7 @@
 #'          Default is \code{\link{sOpt}}\code{(n, 0.6)}.
 #' @param fun Character string; one of "gmd" (default), "var", "varWithoutCentering".
 #' @param u quantile after which blocks are marked significant.
+#' @param returnBlockNames boolean. If \code{TRUE}, the names of the blocks are returned instead of an index matrix.
 #' 
 #' @returns A numeric vector or matrix. Has the same dimensions and attributes as \code{x}.
 #' 
@@ -20,7 +21,7 @@
 #' plot(Indices)
 #' 
 #' @export
-find_blocks <- function(x, s, fun = "gmd", u = 0.95, returnBlockIndices = FALSE)
+find_blocks <- function(x, s, fun = "gmd", u = 0.95, returnBlockNames = FALSE)
 {
   attrX <- attributes(x)
   if(is(x, "vector") | is(x, "ts")) n <- c(length(x), 1) else n <- dim(x)
@@ -30,7 +31,7 @@ find_blocks <- function(x, s, fun = "gmd", u = 0.95, returnBlockIndices = FALSE)
   if(length(s) == 1 || length(s) == length(n))
   {
     if(any(s <= 0 | s >= 1)) stop("If s is meant as an exponent, it must be between 0 and 1.")
-    if(returnBlockIndices) stop("Returning block indices only works if block indices are supplied via s.")
+    if(returnBlockNames) stop("Returning block indices only works if block indices are supplied via s.")
     ln <- round(n^s)
     lprod <- prod(ln)
     bn <- floor(n / ln)
@@ -63,11 +64,11 @@ find_blocks <- function(x, s, fun = "gmd", u = 0.95, returnBlockIndices = FALSE)
     if(length(mu) == length(ln))
     {
       S <- S > qnorm(u)
-      if(returnBlockIndices)
+      if(returnBlockNames)
       {
         return(sort(unique(s))[S])
       }
-      S <- S[s]
+      S <- S[as.character(s)]
       if(is(s, "matrix"))
       {
         index <- matrix(S, ncol = ncol(s))

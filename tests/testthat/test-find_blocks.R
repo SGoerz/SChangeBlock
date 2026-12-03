@@ -12,7 +12,7 @@ test_that("find_blocks output has the correct format", {
   expect_error(find_blocks(X, s = 2))
   expect_error(find_blocks(X, s = c("a", "b", "c")))
   expect_error(find_blocks(X, s = build_blocks(c(20, 20), s = 0.6), fun = "gmd"))
-  expect_error(find_blocks(X, s = 0.6, returnBlockIndices = TRUE))
+  expect_error(find_blocks(X, s = 0.6, returnBlockNames = TRUE))
 })
 
 test_that("find_blocks produces the correct output", {
@@ -50,7 +50,7 @@ test_that("find_blocks produces the correct output", {
   expect_equal(S, y)
   
   ### only returning block indices
-  y <- find_blocks(x, s, fun = "var", u = 0.9, returnBlockIndices = TRUE)
+  y <- find_blocks(x, s, fun = "var", u = 0.9, returnBlockNames = TRUE)
   
   sigma <- sum(x^2) / (n - 1)
   S <- table(s) * (muVec^2 - mean(x)^2) / (sqrt(2) * var(x)) > qnorm(0.9)
@@ -65,7 +65,7 @@ test_that("find_blocks produces the correct output", {
   
   s <- rep(c(3, 1, 5, 9, 4), each = 2)
   
-  y <- find_blocks(x, s, "var", u = 0.9, returnBlockIndices = TRUE)
+  y <- find_blocks(x, s, "var", u = 0.9, returnBlockNames = TRUE)
   
   muVec <- Mu(x, s)
   sigma <- sum(x^2) / (n - 1)
