@@ -71,7 +71,7 @@ build_blocks <- function(n, bn, s)
 #' 
 #' @param n sample size(s), integer (vector).
 #' @param s desired exponent, \eqn{0.5 \leq s \leq 1}.
-#' @param penalty factor of how much a deviation of \eqn{\text{rest}} from 0 is penalized. Numeric value.
+#' @param penalty factor of how much a deviation of \eqn{\text{rest}} from 0 is penalized. Numeric value between 0 and 1.
 #' @param step size of the step for the search, between 0 and 1.
 #' 
 #' @return \code{sOpt} returns a numeric vector of the optimal exponent(s).
@@ -83,14 +83,14 @@ build_blocks <- function(n, bn, s)
 #' sOpt(11, 0.6, penalty = 0.1)
 #' 
 #' @export
-sOpt <- function(n, s = 0.6, penalty = Inf, step = 0.001)
+sOpt <- function(n, s = 0.6, penalty = 1, step = 0.001)
 {
-  if(is.infinite(penalty)) return(sOpt_c(n, s, step))
+  if(penalty == 1) return(sOpt_c(n, s, step))
   
   sapply(n, function(n)
   {
     res <- sSizes(n, step = 0.01)
-    res <- res[(res$diff - round(penalty * n)) <= 0, ]
+    res <- res[(res$diff - round((1 - penalty) * n)) <= 0, ]
     res$s[which.min(abs(res$s - s))]
   })
 }

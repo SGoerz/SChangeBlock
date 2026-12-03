@@ -7,7 +7,7 @@
 \usage{
 sSizes(n, lower = 0.5, upper = 1, step = 0.1)
 
-sOpt(n, s = 0.6, penalty = Inf, step = 0.001)
+sOpt(n, s = 0.6, penalty = 1, step = 0.001)
 }
 \arguments{
 \item{n}{sample size(s), integer (vector).}
@@ -18,7 +18,7 @@ sOpt(n, s = 0.6, penalty = Inf, step = 0.001)
 
 \item{s}{desired exponent, \eqn{0.5 \leq s \leq 1}.}
 
-\item{penalty}{factor of how much a deviation of \eqn{\text{rest}} from 0 is penalized. Numeric value.}
+\item{penalty}{factor of how much a deviation of \eqn{\text{rest}} from 0 is penalized. Numeric value between 0 and 1.}
 }
 \value{
 \code{sSizes} returns a data frame containing

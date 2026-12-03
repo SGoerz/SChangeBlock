@@ -15,7 +15,11 @@ test_that("Mu computes the correct block sums", {
   set.seed(1045)
   x <- rnorm(100)
   expect_equal(Mu(x, l = 50), c(mean(x[1:50]), mean(x[51:100])))
-  expect_equal(Mu(x, group = c(rep(1, 10), rep(2, 90))), c(mean(x[1:10]), mean(x[11:100])))
+  expect_equal(Mu(x, group = c(rep(1, 10), rep(2, 90))),
+               c("1" = mean(x[1:10]), "2" = mean(x[11:100])))
+  expect_equal(Mu(x, group = matrix(rep(c(1, 3, 5, 7, 9), each = 20))), 
+               c("1" = mean(x[1:20]), "3" = mean(x[21:40]), "5" = mean(x[41:60]), 
+                 "7" = mean(x[61:80]), "9" = mean(x[81:100])))
   
   # matrix:
   set.seed(1045)

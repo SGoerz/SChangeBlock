@@ -4,7 +4,7 @@
 \alias{find_blocks}
 \title{Find blocks}
 \usage{
-find_blocks(x, s, fun = "gmd", u = 0.95)
+find_blocks(x, s, fun = "gmd", u = 0.95, returnBlockIndices = FALSE)
 }
 \arguments{
 \item{x}{times series or random field to be investigated Either a numeric vector or a numeric matrix.}

@@ -20,17 +20,17 @@
 #' plot(Indices)
 #' 
 #' @export
-find_blocks <- function(x, s, fun = "gmd", u = 0.95)
+find_blocks <- function(x, s, fun = "gmd", u = 0.95, returnBlockIndices = FALSE)
 {
   attrX <- attributes(x)
-  if(is(x, "vector") | is(x, "ts")) x <- matrix(x)
-  n <- dim(x)
+  if(is(x, "vector") | is(x, "ts")) n <- c(length(x), 1) else n <- dim(x)
   
   if(missing(s)) s <- sOpt(n, 0.6)
   
   if(length(s) == 1 || length(s) == length(n))
   {
     if(any(s <= 0 | s >= 1)) stop("If s is meant as an exponent, it must be between 0 and 1.")
+    if(returnBlockIndices) stop("Returning block indices only works if block indices are supplied via s.")
     ln <- round(n^s)
     lprod <- prod(ln)
     bn <- floor(n / ln)
@@ -62,8 +62,19 @@ find_blocks <- function(x, s, fun = "gmd", u = 0.95)
     
     if(length(mu) == length(ln))
     {
-      S <- matrix(S[s], ncol = ncol(s))
-      index <- S > qnorm(u)
+      S <- S > qnorm(u)
+      if(returnBlockIndices)
+      {
+        return(sort(unique(s))[S])
+      }
+      S <- S[s]
+      if(is(s, "matrix"))
+      {
+        index <- matrix(S, ncol = ncol(s))
+      } else
+      {
+        index <- S
+      }
     } else
     {
       S <- matrix(S, ncol = bn[2])

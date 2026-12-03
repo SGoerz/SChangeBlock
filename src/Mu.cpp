@@ -115,35 +115,98 @@ NumericVector Mu(RObject x, Rcpp::Nullable<Rcpp::RObject> group = R_NilValue,
   // first: by specified group
   if(group.isNotNull())
   {
-    if(n != Group.nrow() || m != Group.ncol()) stop("'group' does not have the same dimensions as X.");
+    if (Group.nrow() != n || Group.ncol() != m)
+      stop("'group' does not have the same dimensions as `x`.");
     
-    int i, j;  
+    // ---------------------------------------------------------------
+    //   Build a hash table that maps each *distinct* group value
+    //   to a compact index 0, ...,  K‑1
+    // ---------------------------------------------------------------
+    std::unordered_map<int, int> id_to_idx;   // group value to result index
+    std::vector<int>            idx_to_id;    // result index to group value (for vector names)
+    std::vector<double>        sum;           // sum per group
+    std::vector<int>           count;         // count per group
     
-    int ngroups = max(Group);
-
-    MuVec = NumericVector(ngroups);
-    IntegerVector ln(ngroups);
-    
-    for(i = 0; i < ngroups; i++)
+    //  discover groups and allocate sums / counts
+    for (int i = 0; i < n; i++) 
     {
-      MuVec[i] = 0;
-      ln[i] = 0;
-    }
-    
-    for(i = 0; i < n; i++)
-    {
-      for(j = 0; j < m; j++)
+      for (int j = 0; j < m; j++) 
       {
-        MuVec[Group(i, j) - 1] += X(i, j);
-        ln[Group(i, j) - 1]++;
+        int g = Group(i, j);                  
+        // If you want to ignore NA groups you can add:
+        // if (Rcpp::IntegerVector::is_na(g)) continue;
+        auto it = id_to_idx.find(g);
+        if (it == id_to_idx.end()) 
+        {        
+          // new group encountered
+          int new_idx = static_cast<int>(sum.size());
+          id_to_idx[g] = new_idx;
+          idx_to_id.push_back(g);
+          sum.push_back(0.0);
+          count.push_back(0);
+        }
       }
     }
     
-    for(i = 0; i < ngroups; i++)
+    // sum up values per group; count number of values
+    for (int i = 0; i < n; i++) 
     {
-      MuVec[i] /= ln[i];
+      for (int j = 0; j < m; j++) 
+      {
+        int g = Group(i, j);
+        // if (Rcpp::IntegerVector::is_na(g)) continue;   // optional NA‑skip
+        int ix = id_to_idx[g];
+        sum[ix] += X(i, j);
+        count[ix]++;
+      }
     }
-    // then: by specifying the block length(s) for same-sized blocks
+    
+    std::sort(idx_to_id.begin(), idx_to_id.end());
+    int K = sum.size();
+
+    MuVec = NumericVector(K);
+    CharacterVector names(K);
+    
+    int idx; 
+    // divide by count and assign names
+    for (int k = 0; k < K; k++)
+    {
+      idx = id_to_idx[idx_to_id[k]];
+      MuVec[k] = sum[idx] / count[idx]; 
+      names[k] = std::to_string(idx_to_id[k]); 
+    }
+
+    MuVec.attr("names") = names;
+
+    // if(n != Group.nrow() || m != Group.ncol()) stop("'group' does not have the same dimensions as X.");
+    // 
+    // int i, j;  
+    // 
+    // int ngroups = max(Group);
+    // 
+    // MuVec = NumericVector(ngroups);
+    // IntegerVector ln(ngroups);
+    // 
+    // for(i = 0; i < ngroups; i++)
+    // {
+    //   MuVec[i] = 0;
+    //   ln[i] = 0;
+    // }
+    // 
+    // for(i = 0; i < n; i++)
+    // {
+    //   for(j = 0; j < m; j++)
+    //   {
+    //     MuVec[Group(i, j) - 1] += X(i, j);
+    //     ln[Group(i, j) - 1]++;
+    //   }
+    // }
+    // 
+    // for(i = 0; i < ngroups; i++)
+    // {
+    //   MuVec[i] /= ln[i];
+    // }
+  // then: by specifying the block length(s) for same-sized blocks
   } else if(l.isNotNull())
   {
     int b_n = floor(X.nrow() / l_n);

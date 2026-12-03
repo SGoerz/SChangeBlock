@@ -14,7 +14,7 @@ test_that("sOpt returns the correct exponent", {
   l <- round(n^s.opt)
   b <- floor(n / l)
   
-  expect_true(all(n %% b - round(n * 0.05) <= 0))
+  expect_true(all(n %% b - round(n * 0.95) <= 0))
 })
 
 test_that("build_blocks output has the correct format", {
