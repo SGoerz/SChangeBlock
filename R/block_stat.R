@@ -80,8 +80,14 @@ block_stat <- function(x, s, fun = "gmd", varEstim = var)
   
   if(is.function(varEstim))
   {
-    sigma_x <- varEstim(as.vector(x))
-    sigma_mu <- varEstim(m)
+    if(fun == "varWithoutCentering" & identical(varEstim, var))
+    {
+      sigma_x <- sum(as.vector(x)^2) / (prod(n) - 1)
+    } else
+    {
+      sigma_x <- varEstim(as.vector(x))
+      sigma_mu <- varEstim(m)
+    }
   } else
   {
     sigma_x <- varEstim
@@ -104,7 +110,6 @@ block_stat <- function(x, s, fun = "gmd", varEstim = var)
     res <- (1 / sigma_x * (sum(nuSq) - prod(n) * mean(m)^2) - bn + 1) / sqrt(kappa * bn)
   } else if(fun == "varWithoutCentering")
   {
-    sigma_x <- sum(as.vector(x)^2) / (prod(n) - 1)
     if(length(ln) == length(m)) nuSq <- ln * m^2 else nuSq <- prod(ln) * m^2
     res <- (sum(nuSq) - bn * sigma_x) / (sigma_x * sqrt(2 * bn))
   } else if(fun == "jb")

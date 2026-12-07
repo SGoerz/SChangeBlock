@@ -42,11 +42,11 @@ Mu <- function(x, group = NULL, l = NULL, includeEdge = FALSE) {
     .Call('_SChangeBlock_Mu', PACKAGE = 'SChangeBlock', x, group, l, includeEdge)
 }
 
-gamma <- function(X, h1, h2, unbiased = 0L) {
+gamma <- function(X, h1, h2, unbiased = 1L) {
     .Call('_SChangeBlock_gamma', PACKAGE = 'SChangeBlock', X, h1, h2, unbiased)
 }
 
-gammaDiff <- function(X, h1, h2, unbiased = 0L) {
+gammaDiff <- function(X, h1, h2, unbiased = 1L) {
     .Call('_SChangeBlock_gammaDiff', PACKAGE = 'SChangeBlock', X, h1, h2, unbiased)
 }
 
@@ -108,7 +108,7 @@ gammaDiff <- function(X, h1, h2, unbiased = 0L) {
 #' Tecuapetla‐Gómez, I., & Munk, A. (2017). Autocovariance estimation in regression with a discontinuous signal and m‐dependent errors: A difference‐based approach. Scandinavian Journal of Statistics, 44(2), 346-368.
 #' 
 #' @export
-autocov <- function(X, b, M = as.integer( c(1, 1)), direction = 0L, type = 0L, unbiased = 0L, withoutCentering = 0L) {
+autocov <- function(X, b, M = as.integer( c(1, 1)), direction = 0L, type = 0L, unbiased = 1L, withoutCentering = 0L) {
     .Call('_SChangeBlock_autocov', PACKAGE = 'SChangeBlock', X, b, M, direction, type, unbiased, withoutCentering)
 }
 

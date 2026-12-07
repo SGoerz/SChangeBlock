@@ -11,7 +11,7 @@ decorr(
   separable = FALSE,
   M = 1,
   type = 0,
-  unbiased = 0,
+  unbiased = TRUE,
   withoutCentering = FALSE
 )
 }
@@ -33,7 +33,7 @@ those two autocovariances can be estimated separately and then combined (after s
 
 \item{type}{0: ordinary autocovariance estimation, 1: difference-based autocovariance estimation. See \code{\link[=autocov]{autocov()}}.}
 
-\item{unbiased}{0: standard / biased autocovariance estimation, 1: unbiased autocovariance estimation, does not guarantee positive semi-definiteness. See \code{\link[=autocov]{autocov()}}.}
+\item{unbiased}{FALSE: standard / biased autocovariance estimation, TRUE: unbiased autocovariance estimation, does not guarantee positive semi-definiteness. See \code{\link[=autocov]{autocov()}}.}
 
 \item{withoutCentering}{logical value. Should the data be centered? This option might make sense if you assume \eqn{x} to be centered. See Details.}
 }

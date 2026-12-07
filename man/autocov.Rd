@@ -10,7 +10,7 @@ autocov(
   M = as.integer(c(1, 1)),
   direction = 0L,
   type = 0L,
-  unbiased = 0L,
+  unbiased = 1L,
   withoutCentering = 0L
 )
 }

@@ -104,7 +104,7 @@ bandwidth <- function(X, p1 = 0.3, p2 = 0.3, lag = 1)
 #'                  those two autocovariances can be estimated separately and then combined (after square root and inversion) as a Kronecker product.
 #' @param M numeric vector containing two integer values, only needed for \code{type = 1}, see [autocov()].
 #' @param type 0: ordinary autocovariance estimation, 1: difference-based autocovariance estimation. See [autocov()].
-#' @param unbiased 0: standard / biased autocovariance estimation, 1: unbiased autocovariance estimation, does not guarantee positive semi-definiteness. See [autocov()].
+#' @param unbiased FALSE: standard / biased autocovariance estimation, TRUE: unbiased autocovariance estimation, does not guarantee positive semi-definiteness. See [autocov()].
 #' @param withoutCentering logical value. Should the data be centered? This option might make sense if you assume \eqn{x} to be centered. See Details.        
 #' @details
 #' The contents of \code{X} are ordered into a vector \eqn{x} column-wise. The autocovariance matrix \eqn{\Sigma} of \eqn{x} is estimated by [autocov()]. 
@@ -140,7 +140,7 @@ bandwidth <- function(X, p1 = 0.3, p2 = 0.3, lag = 1)
 #' @importFrom robcp modifChol
 #' @importFrom expm sqrtm
 #' @export
-decorr <- function(X, lags, method = 1L, separable = FALSE, M = 1, type = 0, unbiased = 0,
+decorr <- function(X, lags, method = 1L, separable = FALSE, M = 1, type = 0, unbiased = TRUE,
                    withoutCentering = FALSE)
 {
   # if(is.ts(X)) 
@@ -171,15 +171,17 @@ decorr <- function(X, lags, method = 1L, separable = FALSE, M = 1, type = 0, unb
 
   if(separable)
   {
-    A1 <- autocov(X, c(1, lags[2]), direction = 1, M = M, type = type, unbiased = unbiased, 
+    A1 <- autocov(X, c(1, lags[2]), direction = 1, M = M, type = type, 
+                  unbiased = as.integer(unbiased), 
                   withoutCentering = as.integer(withoutCentering))
-    A2 <- autocov(X, c(lags[1], 1), direction = 2, M = M, type = type, unbiased = unbiased, 
+    A2 <- autocov(X, c(lags[1], 1), direction = 2, M = M, type = type, 
+                  unbiased = as.integer(unbiased), 
                   withoutCentering = as.integer(withoutCentering))
     
     A.invsqrt <- kronecker(invsqrt(A1, method), invsqrt(A2, method))
   } else 
   {
-    A <- autocov(X, lags, M = M, type = type, unbiased = unbiased, 
+    A <- autocov(X, lags, M = M, type = type, unbiased = as.integer(unbiased), 
                  withoutCentering = as.integer(withoutCentering))
     A.invsqrt <- invsqrt(A, method)
   }

@@ -15,7 +15,7 @@ using namespace Rcpp;
 // }
 
 // [[Rcpp::export]]
-double gamma(NumericMatrix X, int h1, int h2, int unbiased = 0)
+double gamma(NumericMatrix X, int h1, int h2, int unbiased = 1)
 {
   int n = X.nrow();
   int m = X.ncol();
@@ -37,12 +37,12 @@ double gamma(NumericMatrix X, int h1, int h2, int unbiased = 0)
     }
   }
   
-  if(unbiased == 1) return res / ((n - h1) * (m - h2));
+  if(unbiased == 1) return res / ((n - abs(h1)) * (m - abs(h2)));
   return res / (n * m);
 }
 
 // [[Rcpp::export]]
-double gammaDiff(NumericMatrix X, int h1, int h2, int unbiased = 0)
+double gammaDiff(NumericMatrix X, int h1, int h2, int unbiased = 1)
 {
   int n = X.nrow();
   int m = X.ncol();
@@ -129,7 +129,7 @@ double gammaDiff(NumericMatrix X, int h1, int h2, int unbiased = 0)
 //' @export
 // [[Rcpp::export]]
 NumericMatrix autocov(NumericMatrix X, NumericVector b, IntegerVector M = IntegerVector::create(1, 1), 
-                      int direction = 0, int type = 0, int unbiased = 0, int withoutCentering = 0)
+                      int direction = 0, int type = 0, int unbiased = 1, int withoutCentering = 0)
 {
  NumericMatrix Y = clone(X);
  if(withoutCentering == 0) Y = X - mean(X);
@@ -170,7 +170,7 @@ NumericMatrix autocov(NumericMatrix X, NumericVector b, IntegerVector M = Intege
  int i, j; 
  double thresh = R_NegInf;
  
- if(b_n > n + 1 || b_m > m + 1)
+ if(b_n > n || b_m > m)
  {
    stop("Bandwidths cannot be larger than X.");
  }
