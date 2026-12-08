@@ -64,8 +64,8 @@ double gammaDiff(NumericMatrix X, int h1, int h2, int unbiased = 1)
     }
   }
  
-  if(unbiased == 1) return res / ((n - h1) * (m - h2));
-  return res / (n * m);
+  if(unbiased == 1) return res / (2 * (n - abs(h1)) * (m - abs(h2)));
+  return res / (2 * n * m);
 }
 
 
@@ -164,6 +164,9 @@ NumericMatrix autocov(NumericMatrix X, NumericVector b, IntegerVector M = Intege
    M_n = M[0];
    M_m = M[1];
  }
+ 
+ if(b_n < 0 || b_m < 0) stop("Please supply positive values for bandwidth b");
+ if(M_n < 0 || M_m < 0) stop("Please supply positive values for M");
  
  int N = n * m; 
  
