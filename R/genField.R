@@ -175,7 +175,7 @@ genField <- function(n, distr = rnorm, type = 0L, H = 100,
 changeRegion <- function(n, s, type = 1L, middle, delta = 0.15, distFun = dist)
 {
   if(missing(s)) s <- sOpt(n, 0.6)
-  ln <- floor(n^s)
+  ln <- round(n^s)
 
   if(is.na(n[2]))
   {

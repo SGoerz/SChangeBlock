@@ -50,7 +50,7 @@ test_that("find_blocks produces the correct output", {
   expect_equal(S, y)
   
   ### only returning block indices
-  y <- find_blocks(x, s, fun = "var", u = 0.9, returnBlockNames = TRUE)
+  y <- find_blocks(x, s, fun = "var", u = 0.9, returnVal = "index")
   
   sigma <- sum(x^2) / (n - 1)
   S <- table(s) * (muVec^2 - mean(x)^2) / (sqrt(2) * var(x)) > qnorm(0.9)
@@ -65,7 +65,7 @@ test_that("find_blocks produces the correct output", {
   
   s <- rep(c(3, 1, 5, 9, 4), each = 2)
   
-  y <- find_blocks(x, s, "var", u = 0.9, returnBlockNames = TRUE)
+  y <- find_blocks(x, s, "var", u = 0.9, returnVal = "index")
   
   muVec <- Mu(x, s)
   sigma <- sum(x^2) / (n - 1)

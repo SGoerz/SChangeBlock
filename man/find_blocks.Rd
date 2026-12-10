@@ -4,7 +4,7 @@
 \alias{find_blocks}
 \title{Find blocks}
 \usage{
-find_blocks(x, s, fun = "gmd", u = 0.95, returnBlockNames = FALSE)
+find_blocks(x, s, fun = "gmd", u = 0.95, returnVal = "boolean")
 }
 \arguments{
 \item{x}{times series or random field to be investigated Either a numeric vector or a numeric matrix.}
@@ -19,13 +19,22 @@ Default is \code{\link{sOpt}}\code{(n, 0.6)}.}
 
 \item{u}{quantile after which blocks are marked significant.}
 
-\item{returnBlockNames}{boolean. If \code{TRUE}, the names of the blocks are returned instead of an index matrix.}
+\item{returnVal}{"boolean", "direction", "threshold" or "index". For \code{fun = "gmd"}, only "boolean" is currently available.
+Depending on the choice, the return value varies. See Details and Value.}
 }
 \value{
-A numeric vector or matrix. Has the same dimensions and attributes as \code{x}.
+.
+\item{"boolean"}{A boolean vector or matrix. Has the same dimensions and attributes as \code{x}.}
+\item{"direction"}{A numeric vector or matrix. Has the same dimensions and attributes as \code{x}.}
+\item{"threshold"}{If \code{s} is treated as an exponent, the function returns a single numeric value. If \code{s} contains
+the block indices, the function returns a named numeric vector containing one value per block.}
+\item{"index"}{Integer vector containing indices of the blocks that contribute most.}
 }
 \description{
 Find the blocks that contribute (most) to a high test statistic
+}
+\details{
+...
 }
 \examples{
 # random field with a shift in the middle

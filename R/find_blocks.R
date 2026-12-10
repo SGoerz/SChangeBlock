@@ -10,9 +10,18 @@
 #'          Default is \code{\link{sOpt}}\code{(n, 0.6)}.
 #' @param fun Character string; one of "gmd" (default), "var", "varWithoutCentering".
 #' @param u quantile after which blocks are marked significant.
-#' @param returnBlockNames boolean. If \code{TRUE}, the names of the blocks are returned instead of an index matrix.
+#' @param returnVal "boolean", "direction", "threshold" or "index". For \code{fun = "gmd"}, only "boolean" is currently available. 
+#'                  Depending on the choice, the return value varies. See Details and Value. 
+#'                  
+#' @details ...
 #' 
-#' @returns A numeric vector or matrix. Has the same dimensions and attributes as \code{x}.
+#' @returns .
+#' \item{"boolean"}{A boolean vector or matrix. Has the same dimensions and attributes as \code{x}.}
+#' \item{"direction"}{A numeric vector or matrix. Has the same dimensions and attributes as \code{x}.}
+#' \item{"threshold"}{If \code{s} is treated as an exponent, the function returns a single numeric value. If \code{s} contains 
+#'                    the block indices, the function returns a named numeric vector containing one value per block.}
+#' \item{"index"}{Integer vector containing indices of the blocks that contribute most.}
+#' 
 #' 
 #' @examples
 #' # random field with a shift in the middle
@@ -21,7 +30,7 @@
 #' plot(Indices)
 #' 
 #' @export
-find_blocks <- function(x, s, fun = "gmd", u = 0.95, returnBlockNames = FALSE)
+find_blocks <- function(x, s, fun = "gmd", u = 0.95, returnVal = "boolean")
 {
   attrX <- attributes(x)
   if(is(x, "vector") | is(x, "ts")) n <- c(length(x), 1) else n <- dim(x)
@@ -31,7 +40,7 @@ find_blocks <- function(x, s, fun = "gmd", u = 0.95, returnBlockNames = FALSE)
   if(length(s) == 1 || length(s) == length(n))
   {
     if(any(s <= 0 | s >= 1)) stop("If s is meant as an exponent, it must be between 0 and 1.")
-    if(returnBlockNames) stop("Returning block indices only works if block indices are supplied via s.")
+    if(returnVal == "index") stop("Returning block indices only works if block indices are supplied via s.")
     ln <- round(n^s)
     lprod <- prod(ln)
     bn <- floor(n / ln)
@@ -54,19 +63,34 @@ find_blocks <- function(x, s, fun = "gmd", u = 0.95, returnBlockNames = FALSE)
   {
     if(fun == "var")
     {
-      S <- ((mu^2 - mean(mu)^2) * lprod / var(as.vector(x))) / sqrt(2)
+      K <- sqrt(var(as.vector(x)) * sqrt(2) * qnorm(u) / lprod + mean(mu)^2)
+      # S <- ((mu^2 - mean(mu)^2) * lprod / var(as.vector(x))) / sqrt(2)
     } else if(fun == "varWithoutCentering")
     {
       sigma <- sum(x^2) / (prod(n) - 1) 
-      S <- ((mu^2 * lprod / sigma) - 1) / sqrt(2)
+      K <- sqrt(sigma / lprod * (sqrt(2) * qnorm(u) + 1))
+      # S <- ((mu^2 * lprod / sigma) - 1) / sqrt(2)
+    }
+    
+    if(returnVal == "threshold")
+    {
+      return(K)
+    } else if(returnVal == "direction")
+    {
+      S <- integer(length(mu))
+      attributes(S) <- attributes(mu)
+      S[mu > K] <- 1
+      S[mu < -K] <- -1
+    } else
+    {
+      S <- abs(mu) > K
     }
     
     if(length(mu) == length(ln))
     {
-      S <- S > qnorm(u)
-      if(returnBlockNames)
+      if(returnVal == "index")
       {
-        return(sort(unique(s))[S])
+        return(sort(unique(as.integer(s)))[S])
       }
       S <- S[as.character(s)]
       if(is(s, "matrix"))
@@ -79,10 +103,17 @@ find_blocks <- function(x, s, fun = "gmd", u = 0.95, returnBlockNames = FALSE)
     } else
     {
       S <- matrix(S, ncol = bn[2])
-      index <- as.logical(kronecker((S > qnorm(u)), matrix(1, nrow = ln[1], ncol = ln[2])))
+      index <- kronecker(S, matrix(1, nrow = ln[1], ncol = ln[2]))
+      
+      if(returnVal == "boolean")
+      {
+        index <- as.logical(index)
+      }
     }
   } else if(fun == "gmd")
   {
+    if(returnVal %in% c("direction", "threshold", "index")) 
+      stop("For fun = `gmd`, only returnVal = `boolean` is implemented.")
     distMu <- dist(mu)
     S <- as.matrix(sqrt(prod(ln)) * distMu / var(as.vector(x)) - 2 / sqrt(pi))
     S <- S > qnorm(u, 0, 4 / 3 + 8 / pi * (sqrt(3) - 2))
