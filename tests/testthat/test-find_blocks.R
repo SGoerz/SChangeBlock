@@ -12,7 +12,9 @@ test_that("find_blocks output has the correct format", {
   expect_error(find_blocks(X, s = 2))
   expect_error(find_blocks(X, s = c("a", "b", "c")))
   expect_error(find_blocks(X, s = build_blocks(c(20, 20), s = 0.6), fun = "gmd"))
-  expect_error(find_blocks(X, s = 0.6, returnBlockNames = TRUE))
+  expect_error(find_blocks(X, s = 0.6, returnVal = "index"))
+  expect_error(find_blocks(X, s = 0.6, "gmd", returnVal = "direction"))
+  expect_error(find_blocks(X, s = 0.6, "gmd", returnVal = "threshold"))
 })
 
 test_that("find_blocks produces the correct output", {
@@ -37,12 +39,14 @@ test_that("find_blocks produces the correct output", {
   ## vector
   n <- 100
   x <- rnorm(n)
+  x[1] <- x[1] + 100
+  x[n] <- x[n] - 100
+  
   s <- as.vector(build_blocks(n, s = 0.6))
   muVec <- Mu(x, group = s)
   
   y <- find_blocks(x, s, fun = "var", u = 0.9)
   
-  sigma <- sum(x^2) / (n - 1)
   S <- table(s) * (muVec^2 - mean(x)^2) / (sqrt(2) * var(x)) > qnorm(0.9)
   S <- S[s]
   attributes(S) <- attributes(x)
@@ -52,9 +56,27 @@ test_that("find_blocks produces the correct output", {
   ### only returning block indices
   y <- find_blocks(x, s, fun = "var", u = 0.9, returnVal = "index")
   
-  sigma <- sum(x^2) / (n - 1)
   S <- table(s) * (muVec^2 - mean(x)^2) / (sqrt(2) * var(x)) > qnorm(0.9)
   S <- sort(unique(s))[S]
+  
+  expect_equal(S, y)
+  
+  ### only returning thresholds
+  y <- find_blocks(x, s, fun = "var", u = 0.9, returnVal = "threshold")
+  K <- sqrt(qnorm(0.9) * sqrt(2) * var(x) / table(s) + mean(muVec)^2)
+  
+  expect_equal(y, K)
+  
+  ### only returning direction matrix
+  y <- find_blocks(x, s, fun = "var", u = 0.9, returnVal = "direction")
+  
+  K <- sqrt(qnorm(0.9) * sqrt(2) * var(x) / table(s) + mean(muVec)^2)
+  S <- integer(length(muVec))
+  S[muVec > K] <- 1
+  S[muVec < -K] <- -1
+  S <- S[s]
+  
+  attributes(S) <- attributes(x)
   
   expect_equal(S, y)
   
