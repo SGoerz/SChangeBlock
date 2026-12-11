@@ -17,6 +17,13 @@ test_that("block_stat produces the correct format", {
   
   expect_equal(attributes(y5), list(n = 25, blocksize = c(10, 10)))
   expect_equal(attributes(y6), list(k = 25, N = 50^2, blocksize = c(10, 10)))
+  
+  ## errors
+  expect_error(block_stat(X, s = -1))
+  expect_error(block_stat(X, s = 1.1))
+  expect_error(block_stat(X, s = build_blocks(dim(X), s = 0.6), fun = "gmd"))
+  expect_error(block_stat(X, s = c(0.5, 0.6, 0.5), fun = "var"))
+  expect_error(block_stat(X, s = matrix(1, ncol = 49, nrow = 49), fun = "var"))
 })
 
 test_that("block_stat and block_pValue fit together", {
@@ -82,4 +89,31 @@ test_that("block_stat and block_pValue fit together", {
   X <- genField(c(50, 50))
   tn <- block_stat(X, 0.6, "var")
   expect_error(block_pValue(tn, "xy"))
+})
+
+
+test_that("block_stat produces the correct output", {
+  X <- genField(c(20, 20))
+  s1 <- sOpt(c(20, 20))
+  
+  S1 <- block_stat(X, s = s1, fun = "var")
+  S2 <- block_stat(X, fun = "var")
+  
+  expect_equal(S1, S2)
+  
+  s2 <- build_blocks(c(20, 20), s = s1)
+  
+  S2 <- block_stat(X, s = s2, fun = "var")
+  
+  expect_equal(S1[1], S2[1])
+  
+  varEstim <- var(as.vector(X))
+  S2 <- block_stat(X, s = s1, fun = "var", varEstim = varEstim)
+  
+  expect_equal(S1, S2)
+  
+  S1 <- block_stat(X, s = s1, fun = "varWithoutCentering")
+  S2 <- block_stat(X, fun = "varWithoutCentering")
+  
+  expect_equal(S1, S2)
 })
